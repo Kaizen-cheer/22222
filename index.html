@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kaizen Shop · CHEER</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#000000;
+    --panel:#0b0710;
+    --panel-2:#120a1a;
+    --line:#1c1522;
+    --violet-950:#2e1065;
+    --violet-900:#3b0f7a;
+    --violet-800:#4c1d95;
+    --violet-300:#c4b5fd;
+    --violet-200:#ddd6fe;
+    --fuchsia-600:#c026d3;
+    --fuchsia-500:#d946ef;
+    --fuchsia-400:#e879f9;
+    --fuchsia-950:#2a0a2e;
+    --zinc-950:#09090b;
+    --zinc-900:#18181b;
+    --zinc-800:#27272a;
+    --zinc-700:#3f3f46;
+    --zinc-600:#52525b;
+    --zinc-500:#71717a;
+    --zinc-400:#a1a1aa;
+    --zinc-300:#d4d4d8;
+    --white:#ffffff;
+    --red:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--zinc-300);
+    font-family:'Noto Sans Thai', sans-serif;
+  }
+  .display{font-family:'Space Grotesk', sans-serif}
+  .wrap{max-width:640px;margin:0 auto;padding-bottom:80px;position:relative}
+
+  .cover{
+    position:relative;height:160px;width:100%;overflow:hidden;
+    background:radial-gradient(circle at 30% 20%, var(--violet-900), transparent 60%),
+               radial-gradient(circle at 80% 80%, var(--fuchsia-950), transparent 55%),
+               #000;
+  }
+  .cover img{width:100%;height:100%;object-fit:cover;opacity:.7}
+  .cover::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(to top, #000, transparent 70%);
+  }
+  #adminToggle{
+    position:absolute;top:16px;right:16px;z-index:5;
+    border:1px solid rgba(139,92,246,.5);background:rgba(0,0,0,.5);
+    color:var(--violet-300);font-size:12px;padding:6px 14px;border-radius:999px;
+    cursor:pointer;backdrop-filter:blur(6px);
+  }
+  #adminToggle:hover{background:rgba(0,0,0,.75)}
+
+  .px{padding-left:20px;padding-right:20px}
+
+  .avatar{
+    width:64px;height:64px;border-radius:16px;border:4px solid #000;
+    background:linear-gradient(135deg,var(--fuchsia-600),var(--violet-800));
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-size:22px;font-weight:700;margin-top:-32px;
+    overflow:hidden;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  h1{font-size:26px;font-weight:700;color:#fff;margin:12px 0 2px}
+  .handle{font-size:12px;color:var(--zinc-500);margin:0}
+  .tagline{font-size:14px;color:var(--zinc-400);margin:8px 0 6px}
+  .rating-row{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--zinc-500)}
+  .stars{color:var(--fuchsia-400);letter-spacing:-1px}
+  .stars .empty{color:var(--zinc-700)}
+
+  .cta{
+    width:100%;margin-top:16px;padding:14px;border:none;border-radius:12px;
+    background:var(--fuchsia-600);color:#fff;font-weight:600;font-size:14px;
+    cursor:pointer;box-shadow:0 8px 24px -8px rgba(217,70,239,.5);
+  }
+  .cta:hover{background:var(--fuchsia-500)}
+
+  .serving-strip{
+    margin-top:16px;display:flex;align-items:center;gap:12px;
+    border:1px solid rgba(124,58,237,.4);background:rgba(46,16,101,.3);
+    border-radius:12px;padding:12px 16px;
+  }
+  .serving-num{font-size:24px;font-weight:700;color:var(--fuchsia-400)}
+  .serving-name{font-size:14px;color:#fff;margin:0}
+  .serving-sub{font-size:11px;color:var(--fuchsia-400);margin:2px 0 0}
+
+  section{margin-top:32px}
+  .section-title{
+    font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.15em;
+    color:var(--zinc-500);margin:0 0 12px;
+  }
+
+  .svc-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+  .svc-card{
+    flex:none;width:170px;border:1px solid var(--zinc-900);background:rgba(9,9,11,.6);
+    border-radius:14px;padding:16px;
+  }
+  .svc-card .name{font-size:14px;color:#fff;margin:0}
+  .svc-card .price{font-size:18px;font-weight:700;color:var(--fuchsia-400);margin:4px 0 0}
+  .svc-card .delivered{font-size:11px;color:var(--zinc-500);margin:2px 0 0}
+  .svc-card button{
+    width:100%;margin-top:10px;padding:7px;border:none;border-radius:8px;
+    background:rgba(76,29,149,.5);color:var(--violet-200);font-size:12px;cursor:pointer;
+  }
+  .svc-card button:hover{background:rgba(91,33,182,.7)}
+  .svc-card .del-btn{margin-top:6px;background:var(--zinc-900);color:var(--red)}
+  .svc-card .del-btn:hover{background:var(--zinc-800)}
+
+  .admin-box{
+    margin-top:12px;border:1px solid rgba(76,29,149,.5);background:rgba(46,16,101,.2);
+    border-radius:14px;padding:12px;
+  }
+  .admin-box .grid{display:grid;gap:8px}
+  input, textarea, select{
+    width:100%;border:1px solid var(--zinc-800);background:#000;color:#fff;
+    border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;outline:none;
+  }
+  input::placeholder, textarea::placeholder{color:var(--zinc-600)}
+  input:focus, textarea:focus, select:focus{border-color:var(--fuchsia-600)}
+  .btn-primary{
+    border:none;background:var(--fuchsia-600);color:#fff;font-weight:600;
+    border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;
+  }
+  .btn-primary:hover{background:var(--fuchsia-500)}
+  .btn-muted{
+    border:none;background:var(--zinc-900);color:var(--zinc-400);
+    border-radius:10px;padding:10px 16px;font-size:13px;cursor:pointer;
+  }
+  .btn-muted:hover{background:var(--zinc-800)}
+
+  .book-panel{
+    border:1px solid rgba(112,26,117,.5);background:rgba(42,10,46,.15);
+    border-radius:16px;padding:18px;display:none;
+  }
+  .book-panel.open{display:block}
+  .book-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .book-head h2{font-size:14px;color:#fff;margin:0;font-weight:600}
+  .link-btn{background:none;border:none;color:var(--zinc-500);font-size:12px;cursor:pointer}
+  .link-btn:hover{color:var(--zinc-300)}
+
+  .search-row{display:flex;gap:8px}
+  .search-row .btn-secondary{
+    border:none;background:var(--violet-800);color:#fff;border-radius:10px;
+    padding:10px 18px;font-size:14px;cursor:pointer;flex:none;
+  }
+  .search-row .btn-secondary:hover{background:#5b21b6}
+  .search-result{
+    margin-top:12px;display:flex;align-items:center;justify-content:space-between;
+    border:1px solid rgba(124,58,237,.4);background:rgba(46,16,101,.2);
+    border-radius:10px;padding:12px 16px;
+  }
+  .search-msg{font-size:12px;color:var(--zinc-500);margin-top:8px}
+  .chip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11px;margin-top:4px}
+  .chip.waiting{background:var(--zinc-800);color:var(--zinc-300)}
+  .chip.serving{background:var(--fuchsia-950);color:var(--fuchsia-400);box-shadow:inset 0 0 0 1px rgba(217,70,239,.4)}
+  .chip.done{background:#1e0a3d;color:#a78bfa}
+  .chip.skipped{background:var(--zinc-900);color:var(--zinc-500)}
+  .ahead-num{font-size:20px;font-weight:700;color:var(--fuchsia-400);text-align:right;margin:0}
+  .ahead-label{font-size:10px;color:var(--zinc-500);margin:0;text-align:right}
+
+  .review-card{border:1px solid var(--zinc-900);background:rgba(9,9,11,.6);border-radius:14px;padding:14px;margin-bottom:8px}
+  .review-top{display:flex;align-items:center;justify-content:space-between}
+  .review-user{font-size:12px;color:var(--zinc-500)}
+  .review-text{font-size:14px;color:var(--zinc-300);margin:6px 0 0}
+  .review-del{margin-top:8px;background:none;border:none;color:var(--red);font-size:11px;cursor:pointer;padding:0}
+
+  .queue-row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.4);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .queue-num{width:30px;flex:none;font-size:14px;font-weight:700;color:var(--violet-300)}
+  .queue-name{font-size:14px;color:#fff;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .queue-contact{font-size:11px;color:var(--zinc-500);margin:0}
+  .queue-actions{display:flex;gap:6px;flex:none}
+  .btn-tiny{border:none;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
+  .btn-call{background:var(--fuchsia-950);color:var(--fuchsia-400);box-shadow:inset 0 0 0 1px rgba(217,70,239,.4)}
+  .btn-call:hover{background:#3a0a3f}
+  .btn-del{background:var(--zinc-900);color:var(--red)}
+  .btn-del:hover{background:var(--zinc-800)}
+
+  footer{margin-top:40px;text-align:center}
+  footer .links{display:flex;gap:16px;justify-content:center;font-size:12px;color:var(--zinc-500)}
+  footer .links a{color:var(--zinc-500);text-decoration:none}
+  footer .links a:hover{color:var(--fuchsia-400)}
+  footer .powered{font-size:11px;letter-spacing:.05em;color:var(--zinc-700);margin-top:8px}
+
+  #modalOverlay{
+    display:none;position:fixed;inset:0;z-index:50;
+    background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px;
+  }
+  #modalOverlay.open{display:flex}
+  .modal{width:100%;max-width:320px;border:1px solid var(--violet-900);background:var(--zinc-950);border-radius:16px;padding:24px}
+  .modal p.title{font-size:14px;color:#fff;margin:0 0 4px;font-weight:500}
+  .modal p.sub{font-size:12px;color:var(--zinc-500);margin:0 0 16px}
+  .modal .err{color:var(--red);font-size:12px;margin-top:8px}
+  .modal .row{display:flex;gap:8px;margin-top:16px}
+  .modal .row button{flex:1}
+
+  .empty-note{font-size:14px;color:var(--zinc-600)}
+  ::-webkit-scrollbar{height:6px}
+  ::-webkit-scrollbar-thumb{background:var(--zinc-800);border-radius:99px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="cover">
+    <img id="coverImg" src="" style="display:none" />
+    <button id="adminToggle">แอดมิน</button>
+  </div>
+
+  <div class="px">
+    <div class="avatar" id="avatarLetter"><img src="https://i.postimg.cc/gJGsLhGd/Head.png" alt="Kaizen Shop logo" /></div>
+    <h1 id="shopName">Kaizen Shop</h1>
+    <p class="handle" id="shopHandle">@kaizenshop</p>
+    <p class="tagline" id="shopTagline">รับงานทำเซิร์ฟเวอร์ &amp; ทำเว็บต่างๆ</p>
+    <div class="rating-row">
+      <span class="stars" id="avgStars"></span>
+      <span id="ratingSummary">— · 0 รีวิว</span>
+    </div>
+
+    <button class="cta" id="ctaBook">ดูคิวว่าง / จองคิว</button>
+
+    <div class="serving-strip" id="servingStrip" style="display:none">
+      <span class="serving-num display" id="servingNum"></span>
+      <div style="flex:1;min-width:0">
+        <p class="serving-name" id="servingName"></p>
+        <p class="serving-sub">กำลังให้บริการอยู่ตอนนี้</p>
+      </div>
+    </div>
+
+    <section>
+      <p class="section-title">บริการของเรา</p>
+      <div class="svc-row" id="svcRow"></div>
+      <div class="admin-box" id="svcAdminBox" style="display:none">
+        <div class="grid" style="grid-template-columns:1.4fr 1fr 1fr auto">
+          <input id="newSvcName" placeholder="ชื่อบริการ" />
+          <input id="newSvcPrice" placeholder="ราคา" type="number" />
+          <input id="newSvcDelivered" placeholder="ส่งงานแล้ว" type="number" />
+          <button class="btn-primary" id="addSvcBtn">เพิ่ม</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="book-panel" id="bookPanel">
+        <div class="book-head">
+          <h2 id="bookTitle">จองคิว</h2>
+          <button class="link-btn" id="closeBook">ปิด</button>
+        </div>
+        <div class="grid" style="display:grid;gap:8px">
+          <input id="bookName" placeholder="ชื่อของคุณ" />
+          <input id="bookContact" placeholder="ช่องทางการสั่ง / ติดต่อ" />
+          <textarea id="bookNote" rows="2" placeholder="รายละเอียดงาน (ถ้ามี)"></textarea>
+          <button class="btn-primary" id="submitBook" style="width:100%">ยืนยันการจองคิว</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <p class="section-title">เช็คคิวของคุณ</p>
+      <div class="search-row">
+        <input id="searchInput" placeholder="ชื่อ, เบอร์โทร หรือหมายเลขคิว" />
+        <button class="btn-secondary" id="searchBtn">ค้นหา</button>
+      </div>
+      <div id="searchOutput"></div>
+    </section>
+
+    <section>
+      <p class="section-title">รีวิวจากลูกค้า</p>
+      <div id="reviewList"></div>
+      <div class="admin-box">
+        <p style="font-size:12px;color:var(--zinc-500);margin:0 0 8px">เขียนรีวิวของคุณ</p>
+        <div class="grid">
+          <input id="newRevUser" placeholder="ชื่อของคุณ" />
+          <textarea id="newRevText" rows="2" placeholder="รีวิวงานให้ร้าน"></textarea>
+          <div style="display:flex;gap:8px">
+            <select id="newRevRating" style="flex:none;width:auto">
+              <option value="5">5 ดาว</option>
+              <option value="4">4 ดาว</option>
+              <option value="3">3 ดาว</option>
+              <option value="2">2 ดาว</option>
+              <option value="1">1 ดาว</option>
+            </select>
+            <button class="btn-primary" id="addRevBtn" style="flex:1">ส่งรีวิว</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="adminPanel" style="display:none">
+      <div class="admin-box" style="padding:20px">
+        <p class="section-title" style="color:var(--violet-300)" id="waitingCountLabel">จัดการคิว</p>
+        <div id="waitingListBox"></div>
+        <button class="btn-primary" id="finishServingBtn" style="width:100%;margin-top:8px;background:#6d28d9;display:none"></button>
+
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(76,29,149,.5)">
+          <p class="section-title" style="color:var(--violet-300);font-size:11px">ตั้งค่าร้าน</p>
+          <div class="grid">
+            <input id="settingTagline" placeholder="แท็กไลน์ร้าน" />
+            <input id="settingCover" placeholder="ลิงก์รูปปก (URL)" />
+            <input id="settingFacebook" placeholder="ลิงก์ Facebook" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="links" id="footerLinks"></div>
+      <p class="powered">Powered by Kaizen Shop</p>
+    </footer>
+  </div>
+</div>
+
+<div id="modalOverlay">
+  <div class="modal">
+    <p class="title">เข้าสู่ระบบแอดมิน</p>
+    <p class="sub">กรอกรหัสแอดมินเพื่อจัดการร้าน</p>
+    <input type="password" id="codeInput" placeholder="รหัสแอดมิน" />
+    <p class="err" id="codeErr" style="display:none">รหัสไม่ถูกต้อง ลองอีกครั้ง</p>
+    <div class="row">
+      <button class="btn-muted" id="cancelLogin">ยกเลิก</button>
+      <button class="btn-primary" id="confirmLogin">เข้าสู่ระบบ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_CODE = "091252";
+const KEYS = { info:"kaizen-shop-info", services:"kaizen-services", queue:"kaizen-queue-list", reviews:"kaizen-reviews" };
+
+const DEFAULT_INFO = { name:"Kaizen Shop", handle:"@kaizenshop", tagline:"รับงานดีไซน์ & จัดคิวงานอย่างมืออาชีพ", cover:"", facebook:"", website:"" };
+const DEFAULT_SERVICES = [ {id:"s1",name:"ทำเว็บไซต์",price:18000,delivered:2}, {id:"s2",name:"ปกเพจ Facebook",price:800,delivered:8} ];
+const DEFAULT_REVIEWS = [ {id:"r1",user:"usereed8",rating:5,text:"ทำงานไวมากค่ะ ผลงานสวยเกินคาด ประทับใจสุด ๆ"} ];
+
+const STATUS_META = {
+  waiting:{label:"รอเรียก",chip:"waiting"},
+  serving:{label:"กำลังให้บริการ",chip:"serving"},
+  done:{label:"เสร็จแล้ว",chip:"done"},
+  skipped:{label:"ข้ามคิว",chip:"skipped"},
+};
+
+let info = {...DEFAULT_INFO};
+let services = [...DEFAULT_SERVICES];
+let queue = [];
+let reviews = [...DEFAULT_REVIEWS];
+let isAdmin = false;
+let bookServiceId = null;
+
+function maskName(name){
+  const n = (name||"ลูกค้า").trim();
+  if(n.length<=2) return n[0]+"•••";
+  return n.slice(0,2)+"•••"+n.slice(-1);
+}
+function starsHTML(rating){
+  const r = Math.round(rating)||0;
+  return "★".repeat(r) + '<span class="empty">' + "★".repeat(5-r) + "</span>";
+}
+function esc(s){
+  const d = document.createElement("div");
+  d.innerText = s==null? "" : String(s);
+  return d.innerHTML;
+}
+
+async function getJSON(key, fallback){
+  try{
+    const res = await window.storage.get(key, true);
+    return res ? JSON.parse(res.value) : fallback;
+  }catch(e){ return fallback; }
+}
+async function setJSON(key, value){
+  try{ return await window.storage.set(key, JSON.stringify(value), true); }
+  catch(e){ return null; }
+}
+
+async function saveInfo(next){ info = next; await setJSON(KEYS.info, info); renderProfile(); renderAdminPanel(); renderFooter(); }
+async function saveServices(next){ services = next; await setJSON(KEYS.services, services); renderServices(); }
+async function saveQueue(next){ queue = next; await setJSON(KEYS.queue, queue); renderServing(); renderAdminPanel(); }
+async function saveReviews(next){ reviews = next; await setJSON(KEYS.reviews, reviews); renderReviews(); renderProfile(); }
+
+function nextNumber(){ return queue.length===0 ? 1 : Math.max(...queue.map(q=>q.number))+1; }
+
+/* ---------- render ---------- */
+function renderProfile(){
+  document.getElementById("shopName").innerText = info.name;
+  document.getElementById("shopHandle").innerText = info.handle;
+  document.getElementById("shopTagline").innerText = info.tagline;
+  const avg = reviews.length ? (reviews.reduce((a,r)=>a+Number(r.rating),0)/reviews.length) : 0;
+  document.getElementById("avgStars").innerHTML = starsHTML(avg);
+  document.getElementById("ratingSummary").innerText = (reviews.length? avg.toFixed(1):"—") + " · " + reviews.length + " รีวิว";
+  const coverImg = document.getElementById("coverImg");
+  if(info.cover){ coverImg.src = info.cover; coverImg.style.display="block"; }
+  else { coverImg.style.display="none"; }
+}
+
+function renderServices(){
+  const row = document.getElementById("svcRow");
+  row.innerHTML = "";
+  if(services.length===0){
+    row.innerHTML = '<p class="empty-note">ยังไม่มีบริการ</p>';
+  }
+  services.forEach(s=>{
+    const card = document.createElement("div");
+    card.className = "svc-card";
+    card.innerHTML = `
+      <p class="name">${esc(s.name)}</p>
+      <p class="price display">฿${Number(s.price).toLocaleString()}</p>
+      <p class="delivered">ส่งงานแล้ว ${esc(s.delivered)}</p>
+      <button data-svc="${s.id}" class="bookSvcBtn">จองคิว</button>
+      ${isAdmin? `<button data-svc="${s.id}" class="del-btn delSvcBtn">ลบบริการ</button>`:""}
+    `;
+    row.appendChild(card);
+  });
+  row.querySelectorAll(".bookSvcBtn").forEach(b=>b.addEventListener("click",()=>openBooking(b.dataset.svc)));
+  row.querySelectorAll(".delSvcBtn").forEach(b=>b.addEventListener("click",()=>{
+    saveServices(services.filter(s=>s.id!==b.dataset.svc));
+  }));
+  document.getElementById("svcAdminBox").style.display = isAdmin? "block":"none";
+}
+
+function renderServing(){
+  const serving = queue.find(q=>q.status==="serving");
+  const strip = document.getElementById("servingStrip");
+  if(serving){
+    strip.style.display="flex";
+    document.getElementById("servingNum").innerText = String(serving.number).padStart(2,"0");
+    document.getElementById("servingName").innerText = serving.name;
+  } else {
+    strip.style.display="none";
+  }
+}
+
+function openBooking(serviceId){
+  bookServiceId = serviceId || null;
+  const panel = document.getElementById("bookPanel");
+  panel.classList.add("open");
+  const svc = services.find(s=>s.id===bookServiceId);
+  document.getElementById("bookTitle").innerText = "จองคิว" + (svc? " · "+svc.name : "");
+  panel.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function closeBooking(){
+  document.getElementById("bookPanel").classList.remove("open");
+  bookServiceId = null;
+  document.getElementById("bookName").value="";
+  document.getElementById("bookContact").value="";
+  document.getElementById("bookNote").value="";
+}
+
+function renderReviews(){
+  const list = document.getElementById("reviewList");
+  list.innerHTML = "";
+  if(reviews.length===0){
+    list.innerHTML = '<p class="empty-note">ยังไม่มีรีวิว เป็นคนแรกที่รีวิวร้านนี้สิ</p>';
+  }
+  reviews.forEach(r=>{
+    const card = document.createElement("div");
+    card.className = "review-card";
+    card.innerHTML = `
+      <div class="review-top">
+        <span class="review-user">${esc(maskName(r.user))}</span>
+        <span class="stars">${starsHTML(r.rating)}</span>
+      </div>
+      <p class="review-text">${esc(r.text)}</p>
+      ${isAdmin? `<button class="review-del" data-rev="${r.id}">ลบรีวิว</button>`:""}
+    `;
+    list.appendChild(card);
+  });
+  list.querySelectorAll(".review-del").forEach(b=>b.addEventListener("click",()=>{
+    saveReviews(reviews.filter(r=>r.id!==b.dataset.rev));
+  }));
+}
+
+function renderAdminPanel(){
+  const panel = document.getElementById("adminPanel");
+  panel.style.display = isAdmin? "block":"none";
+  if(!isAdmin) return;
+
+  const waiting = queue.filter(q=>q.status==="waiting").sort((a,b)=>a.number-b.number);
+  document.getElementById("waitingCountLabel").innerText = `จัดการคิว (${waiting.length} รอเรียก)`;
+  const box = document.getElementById("waitingListBox");
+  box.innerHTML = "";
+  if(waiting.length===0){
+    box.innerHTML = '<p class="empty-note">ไม่มีคิวรออยู่</p>';
+  }
+  waiting.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "queue-row";
+    row.innerHTML = `
+      <span class="queue-num display">${String(item.number).padStart(2,"0")}</span>
+      <div style="flex:1;min-width:0">
+        <p class="queue-name">${esc(item.name)}${item.serviceName? " · "+esc(item.serviceName):""}</p>
+        ${item.contact? `<p class="queue-contact">${esc(item.contact)}</p>`:""}
+      </div>
+      <div class="queue-actions">
+        <button class="btn-tiny btn-call" data-call="${item.id}">เรียก</button>
+        <button class="btn-tiny btn-del" data-del="${item.id}">ลบ</button>
+      </div>
+    `;
+    box.appendChild(row);
+  });
+  box.querySelectorAll("[data-call]").forEach(b=>b.addEventListener("click",()=>{
+    saveQueue(queue.map(q=>q.id===b.dataset.call? {...q,status:"serving"}:q));
+  }));
+  box.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+    saveQueue(queue.filter(q=>q.id!==b.dataset.del));
+  }));
+
+  const serving = queue.find(q=>q.status==="serving");
+  const finishBtn = document.getElementById("finishServingBtn");
+  if(serving){
+    finishBtn.style.display="block";
+    finishBtn.innerText = `จบคิว ${String(serving.number).padStart(2,"0")} — ${serving.name}`;
+    finishBtn.onclick = ()=> saveQueue(queue.map(q=>q.id===serving.id? {...q,status:"done"}:q));
+  } else {
+    finishBtn.style.display="none";
+  }
+
+  document.getElementById("settingTagline").value = info.tagline;
+  document.getElementById("settingCover").value = info.cover;
+  document.getElementById("settingFacebook").value = info.facebook;
+}
+
+function renderFooter(){
+  const links = document.getElementById("footerLinks");
+  links.innerHTML = "";
+  if(info.facebook) links.innerHTML += `<a href="${esc(info.facebook)}" target="_blank" rel="noreferrer">Facebook</a>`;
+  if(info.website) links.innerHTML += `<a href="${esc(info.website)}" target="_blank" rel="noreferrer">Website</a>`;
+}
+
+/* ---------- search ---------- */
+function runSearch(){
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const out = document.getElementById("searchOutput");
+  if(!q){ out.innerHTML=""; return; }
+  const match = queue.find(item =>
+    item.name.toLowerCase().includes(q) ||
+    String(item.number)===q ||
+    (item.contact && item.contact.toLowerCase().includes(q))
+  );
+  if(!match){
+    out.innerHTML = '<p class="search-msg">ไม่พบคิวที่ตรงกับที่ค้นหา</p>';
+    return;
+  }
+  const meta = STATUS_META[match.status];
+  let aheadHTML = "";
+  if(match.status==="waiting"){
+    const ahead = queue.filter(item=>item.status==="waiting" && item.number<match.number).length;
+    aheadHTML = `<div><p class="ahead-num display">${ahead}</p><p class="ahead-label">คิวก่อนหน้า</p></div>`;
+  }
+  out.innerHTML = `
+    <div class="search-result">
+      <div>
+        <p style="font-size:14px;color:#fff;margin:0">คิว ${String(match.number).padStart(2,"0")} — ${esc(match.name)}</p>
+        <span class="chip ${meta.chip}">${meta.label}</span>
+      </div>
+      ${aheadHTML}
+    </div>
+  `;
+}
+
+/* ---------- events ---------- */
+document.getElementById("adminToggle").addEventListener("click", ()=>{
+  if(isAdmin){
+    isAdmin = false;
+    document.getElementById("adminToggle").innerText = "แอดมิน";
+    renderServices(); renderReviews(); renderAdminPanel();
+  } else {
+    document.getElementById("modalOverlay").classList.add("open");
+    document.getElementById("codeInput").focus();
+  }
+});
+document.getElementById("cancelLogin").addEventListener("click", ()=>{
+  document.getElementById("modalOverlay").classList.remove("open");
+  document.getElementById("codeInput").value="";
+  document.getElementById("codeErr").style.display="none";
+});
+function tryLogin(){
+  const val = document.getElementById("codeInput").value;
+  if(val===ADMIN_CODE){
+    isAdmin = true;
+    document.getElementById("adminToggle").innerText = "ออกจากแอดมิน";
+    document.getElementById("modalOverlay").classList.remove("open");
+    document.getElementById("codeInput").value="";
+    document.getElementById("codeErr").style.display="none";
+    renderServices(); renderReviews(); renderAdminPanel();
+  } else {
+    document.getElementById("codeErr").style.display="block";
+  }
+}
+document.getElementById("confirmLogin").addEventListener("click", tryLogin);
+document.getElementById("codeInput").addEventListener("keydown", e=>{ if(e.key==="Enter") tryLogin(); });
+
+document.getElementById("ctaBook").addEventListener("click", ()=>openBooking(null));
+document.getElementById("closeBook").addEventListener("click", closeBooking);
+document.getElementById("submitBook").addEventListener("click", ()=>{
+  const name = document.getElementById("bookName").value.trim();
+  if(!name) return;
+  const svc = services.find(s=>s.id===bookServiceId);
+  const entry = {
+    id: Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    number: nextNumber(),
+    name,
+    contact: document.getElementById("bookContact").value.trim(),
+    note: document.getElementById("bookNote").value.trim(),
+    serviceName: svc? svc.name : "",
+    status: "waiting",
+    createdAt: Date.now(),
+  };
+  saveQueue([...queue, entry]);
+  closeBooking();
+});
+
+document.getElementById("searchBtn").addEventListener("click", runSearch);
+document.getElementById("searchInput").addEventListener("keydown", e=>{ if(e.key==="Enter") runSearch(); });
+
+document.getElementById("addSvcBtn").addEventListener("click", ()=>{
+  const name = document.getElementById("newSvcName").value.trim();
+  if(!name) return;
+  const price = Number(document.getElementById("newSvcPrice").value)||0;
+  const delivered = Number(document.getElementById("newSvcDelivered").value)||0;
+  saveServices([...services, {id:Date.now()+"", name, price, delivered}]);
+  document.getElementById("newSvcName").value="";
+  document.getElementById("newSvcPrice").value="";
+  document.getElementById("newSvcDelivered").value="";
+});
+
+document.getElementById("addRevBtn").addEventListener("click", ()=>{
+  const text = document.getElementById("newRevText").value.trim();
+  if(!text) return;
+  const user = document.getElementById("newRevUser").value.trim() || "ลูกค้า";
+  const rating = Number(document.getElementById("newRevRating").value);
+  saveReviews([...reviews, {id:Date.now()+"", user, rating, text}]);
+  document.getElementById("newRevUser").value="";
+  document.getElementById("newRevText").value="";
+  document.getElementById("newRevRating").value="5";
+});
+
+["settingTagline","settingCover","settingFacebook"].forEach(id=>{
+  document.getElementById(id).addEventListener("change", ()=>{
+    saveInfo({
+      ...info,
+      tagline: document.getElementById("settingTagline").value,
+      cover: document.getElementById("settingCover").value,
+      facebook: document.getElementById("settingFacebook").value,
+    });
+  });
+});
+
+/* ---------- init ---------- */
+(async function init(){
+  const [i,s,q,r] = await Promise.all([
+    getJSON(KEYS.info, DEFAULT_INFO),
+    getJSON(KEYS.services, DEFAULT_SERVICES),
+    getJSON(KEYS.queue, []),
+    getJSON(KEYS.reviews, DEFAULT_REVIEWS),
+  ]);
+  info = i; services = s; queue = q; reviews = r;
+  renderProfile(); renderServices(); renderServing(); renderReviews(); renderAdminPanel(); renderFooter();
+})();
+</script>
+</body>
+</html>
